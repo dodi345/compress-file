@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# default output of the CLI commands
+output/
+
+# data files with personal information (IP addresses, transaction IDs)
+ip_address.*
+*.xlsx

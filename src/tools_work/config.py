@@ -1,0 +1,34 @@
+"""Settings, read from environment variables so deployments need no code changes.
+
+    TOOLS_WORK_MAX_UPLOAD_MB   largest file the web UI accepts (default 100)
+    TOOLS_WORK_HOST            web server address (default 127.0.0.1 = this computer only)
+    TOOLS_WORK_PORT            web server port (default 8000)
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.environ.get(name, "").strip()
+    try:
+        return int(raw) if raw else default
+    except ValueError:
+        raise SystemExit(f"{name} must be a whole number, got {raw!r}") from None
+
+
+@dataclass(frozen=True)
+class Settings:
+    max_upload_mb: int = 100
+    host: str = "127.0.0.1"
+    port: int = 8000
+
+    @classmethod
+    def from_env(cls) -> Settings:
+        return cls(
+            max_upload_mb=_env_int("TOOLS_WORK_MAX_UPLOAD_MB", cls.max_upload_mb),
+            host=os.environ.get("TOOLS_WORK_HOST", cls.host),
+            port=_env_int("TOOLS_WORK_PORT", cls.port),
+        )

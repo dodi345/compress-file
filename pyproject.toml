@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tools-work"
+version = "1.0.0"
+description = "Image and data tools (compress, resize, animated GIF, Excel -> TXT) with a CLI and a browser UI"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Dodi Sopandi" }]
+dependencies = [
+    "Pillow>=10",
+    "pandas>=2",
+    "openpyxl>=3.1",
+    "flask>=3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+server = ["gunicorn>=22"]
+
+[project.scripts]
+tools-work = "tools_work.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tools_work = ["web/templates/*.html", "web/static/css/*", "web/static/js/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E501"]  # long lines are allowed where they read better

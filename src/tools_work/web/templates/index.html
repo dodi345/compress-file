@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Tools</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header>
+  <h1>Image Tools</h1>
+  <p>Runs on your computer — files are never uploaded to the internet.</p>
+  <nav class="tools" aria-label="Tools">
+    <a href="#compress"><strong>Compress</strong><span>Smaller JPG, PNG, WebP</span></a>
+    <a href="#resize"><strong>Resize</strong><span>Exact size or fit in a box</span></a>
+    <a href="#gif"><strong>Animated GIF</strong><span>Shrink, keep animation</span></a>
+    <a href="#excel"><strong>Excel → TXT</strong><span>ip,trx_id lines</span></a>
+  </nav>
+</header>
+
+<main>
+  <aside class="panel">
+    <h2>Settings</h2>
+
+    <!-- ============ Compress ============ -->
+    <form class="tool-form" data-tool="compress" hidden>
+      <div class="field">
+        <label for="c-format">Output format</label>
+        <select id="c-format" name="format">
+          <option value="keep">Same as original</option>
+          <option value="jpg">JPG</option>
+          <option value="webp">WebP</option>
+          <option value="png">PNG</option>
+        </select>
+        <div class="hint">"Same as original" saves BMP, TIFF and GIF as PNG.</div>
+      </div>
+      <div class="field" data-quality>
+        <div class="label"><span>Quality</span><output>80</output></div>
+        <input type="range" name="quality" min="1" max="100" value="80">
+        <div class="hint">For JPG and WebP. 75–85 is a good balance.</div>
+      </div>
+      <div class="field">
+        <label for="c-max">Max width / height (px)</label>
+        <input type="number" id="c-max" name="max_size" min="1" placeholder="No limit">
+        <div class="hint">Shrinks large images. Never enlarges.</div>
+      </div>
+      <div class="field">
+        <label for="c-target">Target file size (KB)</label>
+        <input type="number" id="c-target" name="target_kb" min="1" placeholder="No target">
+        <div class="hint">Lowers JPG/WebP quality until the file fits.</div>
+      </div>
+      <details>
+        <summary>More options</summary>
+        <div class="field">
+          <label for="c-minq">Lowest quality for target size</label>
+          <input type="number" id="c-minq" name="min_quality" min="1" max="100" value="40">
+        </div>
+        <div class="field">
+          <label for="c-colors">PNG colours</label>
+          <select id="c-colors" name="png_colors">
+            <option value="">All (lossless)</option>
+            <option value="256">256 — usually looks identical</option>
+            <option value="128">128</option>
+            <option value="64">64</option>
+            <option value="32">32</option>
+            <option value="16">16</option>
+          </select>
+          <div class="hint">Fewer colours = much smaller PNGs. Great for logos and screenshots.</div>
+        </div>
+        <div class="field">
+          <div class="label"><span>Background for transparent → JPG</span>
+            <input type="color" name="background" value="#ffffff"></div>
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" name="keep_metadata">
+            <span>Keep photo metadata<span class="hint" style="display:block">Camera info and GPS location. Removed by default.</span></span></label>
+        </div>
+      </details>
+    </form>
+
+    <!-- ============ Resize ============ -->
+    <form class="tool-form" data-tool="resize" hidden>
+      <div class="field">
+        <div class="label"><span>Size (px)</span></div>
+        <div class="times">
+          <input type="number" name="width" min="1" value="1080" aria-label="Width">
+          <span>×</span>
+          <input type="number" name="height" min="1" value="1080" aria-label="Height">
+        </div>
+      </div>
+      <div class="field">
+        <label for="r-fit">Fit</label>
+        <select id="r-fit" name="fit">
+          <option value="contain">Contain — fit inside</option>
+          <option value="cover">Cover — fill and crop</option>
+          <option value="stretch">Stretch — may distort</option>
+        </select>
+        <div class="hint">Contain keeps proportions inside the box. Cover fills the box exactly and crops the edges.</div>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" name="no_upscale" checked>
+          <span>Don't enlarge small images</span></label>
+      </div>
+      <div class="field">
+        <label for="r-format">Output format</label>
+        <select id="r-format" name="format">
+          <option value="">Same as original</option>
+          <option value="jpg">JPG</option>
+          <option value="webp">WebP</option>
+          <option value="png">PNG</option>
+          <option value="tiff">TIFF</option>
+          <option value="bmp">BMP</option>
+        </select>
+      </div>
+      <div class="field" data-quality>
+        <div class="label"><span>Quality</span><output>85</output></div>
+        <input type="range" name="quality" min="1" max="100" value="85">
+        <div class="hint">For JPG and WebP.</div>
+      </div>
+      <details>
+        <summary>More options</summary>
+        <div class="field">
+          <label for="r-suffix">File name suffix</label>
+          <input type="text" id="r-suffix" name="suffix" placeholder="e.g. _1080">
+          <div class="hint">photo.jpg → photo_1080.jpg</div>
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" name="keep_exif">
+            <span>Keep photo metadata<span class="hint" style="display:block">Camera info and GPS location.</span></span></label>
+        </div>
+      </details>
+    </form>
+
+    <!-- ============ Animated GIF ============ -->
+    <form class="tool-form" data-tool="gif" hidden>
+      <div class="field">
+        <div class="label"><span>Scale</span><output>50%</output></div>
+        <input type="range" name="scale" min="10" max="200" step="5" value="50">
+        <div class="hint">50% = half the width and height.</div>
+      </div>
+      <div class="field">
+        <label for="g-width">…or exact width (px)</label>
+        <input type="number" id="g-width" name="width" min="1" placeholder="Use scale">
+        <div class="hint">If set, this is used instead of the scale. Height keeps proportions.</div>
+      </div>
+    </form>
+
+    <!-- ============ Excel -> TXT ============ -->
+    <form class="tool-form" data-tool="excel" hidden>
+      <div class="field">
+        <label for="e-ip">IP column</label>
+        <input type="text" id="e-ip" name="ip_col" value="ip_address">
+      </div>
+      <div class="field">
+        <label for="e-trx">Transaction column</label>
+        <input type="text" id="e-trx" name="trx_col" value="trx_id">
+        <div class="hint">Column names aren't case-sensitive.</div>
+      </div>
+      <div class="field">
+        <label for="e-sheet">Sheet</label>
+        <input type="text" id="e-sheet" name="sheet" placeholder="First sheet">
+        <div class="hint">Sheet name, or number (0 = first).</div>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" name="fix_ip" checked>
+          <span>Repair IPs that lost their dots<span class="hint" style="display:block">192168100200 → 192.168.100.200 (caused by Excel number formatting)</span></span></label>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" name="validate_ip">
+          <span>Drop rows with invalid IPs</span></label>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" name="dedup">
+          <span>Remove duplicate rows</span></label>
+      </div>
+    </form>
+  </aside>
+
+  <section>
+    <div id="drop">
+      <strong id="dropTitle">Drop images or folders here</strong>
+      <p id="dropTypes"></p>
+      <div class="buttons">
+        <button class="primary" id="pickFiles">Choose files</button>
+        <button id="pickFolder">Choose folder</button>
+      </div>
+      <input type="file" id="fileInput" multiple>
+      <input type="file" id="folderInput" webkitdirectory multiple>
+      <div id="notice" hidden></div>
+    </div>
+
+    <div id="summary" class="panel" hidden>
+      <div class="stats">
+        <div class="big" id="totalBig"></div>
+        <div class="meta" id="totalDetail"></div>
+      </div>
+      <div class="actions">
+        <button id="rerun">Run again</button>
+        <button class="primary" id="downloadZip">Download all (.zip)</button>
+        <button id="clearAll">Clear</button>
+      </div>
+      <div id="stale" hidden>Settings changed — click “Run again” to apply them to these files.</div>
+    </div>
+
+    <div id="lists"></div>
+  </section>
+</main>
+
+<dialog id="compare">
+  <div class="dlg-head">
+    <div class="name" id="cmpName"></div>
+    <div class="buttons">
+      <button class="small" id="cmpZoom">Actual size</button>
+      <button class="small" data-close>Close</button>
+    </div>
+  </div>
+  <div class="cmp-wrap" id="cmpWrap">
+    <img id="cmpA" alt="Original">
+    <img id="cmpB" alt="Result">
+    <div id="cmpLine"></div>
+    <input type="range" id="cmpSlider" min="0" max="100" value="50" aria-label="Compare original and result">
+  </div>
+  <div id="cmpMissing" hidden>Your browser can't display the original file (e.g. TIFF), so it can't be compared.</div>
+  <div class="cmp-labels"><span id="cmpLeft"></span><span>drag to compare</span><span id="cmpRight"></span></div>
+</dialog>
+
+<dialog id="preview">
+  <div class="dlg-head">
+    <div class="name" id="pvName"></div>
+    <div class="buttons"><button class="small" data-close>Close</button></div>
+  </div>
+  <pre id="textPreview"></pre>
+</dialog>
+
+<script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
