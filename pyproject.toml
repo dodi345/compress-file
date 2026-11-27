@@ -18,7 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
-server = ["gunicorn>=22"]
+server = ["gunicorn>=27"]  # 27+ for --no-control-socket (see deploy.json)
 
 [project.scripts]
 tools-work = "tools_work.cli:main"

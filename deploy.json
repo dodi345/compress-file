@@ -1,0 +1,24 @@
+{
+  "name": "tools",
+  "type": "python",
+  "domains": ["tools.stackfolio.web.id"],
+  "python": "3.12",
+  "build": "python -m pip install --no-cache-dir --target vendor \".[server]\" && rm -rf vendor/pandas/tests && find vendor/numpy -type d -name tests -prune -exec rm -rf {} +",
+  "package": ["vendor"],
+  "port": 4700,
+  "start": [
+    "python", "-m", "gunicorn",
+    "--bind", "127.0.0.1:4700",
+    "--workers", "1",
+    "--threads", "4",
+    "--timeout", "90",
+    "--max-requests", "300",
+    "--max-requests-jitter", "50",
+    "--no-control-socket",
+    "--env", "TOOLS_WORK_MAX_JOBS=1",
+    "--env", "TOOLS_WORK_MAX_UPLOAD_MB=25",
+    "tools_work.web.wsgi:app"
+  ],
+  "health": "/api/health",
+  "memory": "450M"
+}

@@ -9,9 +9,11 @@
 from __future__ import annotations
 
 import mimetypes
+from collections.abc import Iterator
+from contextlib import contextmanager
 from urllib.parse import quote
 
-from flask import Blueprint, Response, jsonify, request
+from flask import Blueprint, Response, current_app, jsonify, request
 
 from tools_work import __version__
 from tools_work.core.errors import InvalidOptionError
@@ -46,8 +48,20 @@ def process_file(name: str):
     filename = upload.filename.replace("\\", "/").rsplit("/", 1)[-1]
     tools.check_accepts(tool, filename)         # fail fast, before reading the body
     options = forms.parse_options(tool.name, request.form)
-    output = tools.process(tool.name, filename, upload.read(), options)
+    with _job_slot():
+        output = tools.process(tool.name, filename, upload.read(), options)
     return _file_response(output)
+
+
+@contextmanager
+def _job_slot() -> Iterator[None]:
+    """Wait for a free processing slot (TOOLS_WORK_MAX_JOBS); other requests stay responsive."""
+    slots = current_app.extensions.get("tools_work.jobs")
+    if slots is None:
+        yield
+        return
+    with slots:
+        yield
 
 
 def _file_response(output: tools.FileOutput) -> Response:

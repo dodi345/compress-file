@@ -107,3 +107,43 @@ def test_unexpected_errors_dont_leak_details(client, monkeypatch, photo_jpeg):
     monkeypatch.setattr(tools, "process", boom)
     r = post(client, "compress", "a.jpg", photo_jpeg)
     assert r.status_code == 500 and "secret" not in r.get_data(as_text=True)
+
+
+def test_wsgi_entry_point_serves_the_app():
+    from tools_work.web.wsgi import app
+
+    assert app.test_client().get("/api/health").get_json()["status"] == "ok"
+
+
+def test_max_jobs_limits_files_processed_at_once(monkeypatch, photo_jpeg):
+    import threading
+    import time
+
+    from tools_work.services import tools
+
+    real_process, running, peak, lock = tools.process, 0, 0, threading.Lock()
+
+    def tracked(*args):
+        nonlocal running, peak
+        with lock:
+            running += 1
+            peak = max(peak, running)
+        time.sleep(0.05)
+        with lock:
+            running -= 1
+        return real_process(*args)
+
+    monkeypatch.setattr(tools, "process", tracked)
+    app = create_app({"TESTING": True, "MAX_JOBS": 1})
+    statuses = []
+
+    def send():
+        statuses.append(post(app.test_client(), "compress", "photo.jpg", photo_jpeg).status_code)
+
+    threads = [threading.Thread(target=send) for _ in range(3)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert statuses == [200, 200, 200]
+    assert peak == 1

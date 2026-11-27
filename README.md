@@ -116,6 +116,7 @@ ruff check src tests
 | Environment variable | Default | Meaning |
 |---|---|---|
 | `TOOLS_WORK_MAX_UPLOAD_MB` | `100` | largest file the web UI accepts |
+| `TOOLS_WORK_MAX_JOBS` | `0` (no limit) | files the web server processes at once; other requests wait. A 12 MP photo needs ~350 MB RAM while it is processed, so use `1` on a small server |
 | `TOOLS_WORK_HOST` | `127.0.0.1` | address `tools-work web` listens on |
 | `TOOLS_WORK_PORT` | `8000` | port for `tools-work web` |
 
@@ -124,5 +125,13 @@ computer. To serve other people, use a production server and put a login in fron
 
 ```bash
 pip install -e ".[server]"
-gunicorn -w 4 -b 0.0.0.0:8000 "tools_work.web:create_app()"
+gunicorn -b 127.0.0.1:8000 --threads 4 --env TOOLS_WORK_MAX_JOBS=1 tools_work.web.wsgi:app
 ```
+
+### Server (tools.stackfolio.web.id)
+
+Deployed with [server-platform](https://github.com/dodi345/server-platform) (`type: "python"`, v1.6+):
+every push to `main` that passes CI (`.github/workflows/ci.yml`) is built on GitHub (dependencies go into
+`vendor/`, so the server never runs pip) and shipped to the server, which runs gunicorn with the settings in
+`deploy.json`: one worker, 4 threads, one file processed at a time, 25 MB upload limit, 450 MB RAM limit.
+The page has no login of its own, so put the domain behind Cloudflare Access.
