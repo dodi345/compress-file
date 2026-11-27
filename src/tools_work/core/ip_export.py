@@ -46,14 +46,18 @@ class ExportStats:
     ips_fixed: int = 0
 
     def summary(self) -> str:
-        parts = [f"{self.rows_written} of {self.rows_read} rows written"]
-        for count, label in ((self.ips_fixed, "IPs repaired"),
-                             (self.empty_dropped, "empty rows dropped"),
-                             (self.invalid_dropped, "invalid IPs dropped"),
-                             (self.duplicates_dropped, "duplicates dropped")):
+        parts = [f"{self.rows_written} of {_plural(self.rows_read, 'row')} written"]
+        for count, noun, verb in ((self.ips_fixed, "IP", "repaired"),
+                                  (self.empty_dropped, "empty row", "dropped"),
+                                  (self.invalid_dropped, "invalid IP", "dropped"),
+                                  (self.duplicates_dropped, "duplicate", "dropped")):
             if count:
-                parts.append(f"{count} {label}")
+                parts.append(f"{_plural(count, noun)} {verb}")
         return ", ".join(parts)
+
+
+def _plural(n: int, noun: str) -> str:
+    return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
 
 
 @dataclass(frozen=True)

@@ -61,7 +61,7 @@ def test_gif_scale_is_percent(client, animated_gif):
 def test_excel(client, ip_xlsx):
     r = post(client, "excel", "ips.xlsx", ip_xlsx, fix_ip="on")
     assert r.mimetype == "text/plain" and b"192.168.100.200,B" in r.data
-    assert "IPs repaired" in unquote(r.headers["X-Note"])
+    assert "1 IP repaired" in unquote(r.headers["X-Note"])
 
 
 def test_filename_path_is_stripped(client, photo_jpeg):

@@ -23,8 +23,9 @@ pip install -e ".[dev]"            # installs the `tools-work` command + test to
 tools-work web                     # opens http://127.0.0.1:8000
 ```
 
-Pick a tool, drop files or whole folders, adjust the settings, then download each
-result or everything as a ZIP. Runs only on your computer.
+Pick a tool, adjust the settings (or keep the defaults), then drop files or whole
+folders — or paste a screenshot with Ctrl+V. Compare before/after with the slider
+and download each result or everything as a ZIP. Runs only on your computer.
 
 ## Command line
 
@@ -77,7 +78,7 @@ src/tools_work/
 │   ├── errors.py           ToolError → HTTP status + JSON, in one place
 │   ├── views.py            HTML page
 │   ├── templates/          index.html
-│   └── static/             css/ + js/ (ES modules: api, app, dialogs, format, zip)
+│   └── static/             css/ + js/ (ES modules: api, app, settings, dialogs, toast, format, zip)
 └── config.py             settings from environment variables
 tests/                    one folder per layer + test_architecture.py
 ```

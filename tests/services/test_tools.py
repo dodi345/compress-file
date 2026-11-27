@@ -38,7 +38,7 @@ def test_resize_name_with_suffix(photo_jpeg):
 def test_gif_and_excel(animated_gif, ip_xlsx):
     assert tools.process("gif", "a.gif", animated_gif, GifOptions()).note == "50%"
     out = tools.process("excel", "ips.xlsx", ip_xlsx, ExportOptions())
-    assert out.filename == "ips.txt" and "IPs repaired" in out.note
+    assert out.filename == "ips.txt" and "1 IP repaired" in out.note
 
 
 def test_unsupported_extension(photo_jpeg):

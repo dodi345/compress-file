@@ -4,234 +4,369 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Image Tools</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='6' fill='%234c5fd5'/%3E%3Cpath d='M6 16l4-4 3 3 2-2 3 3' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='15.5' cy='8.5' r='1.5' fill='white'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-<header>
-  <h1>Image Tools</h1>
-  <p>Runs on your computer — files are never uploaded to the internet.</p>
-  <nav class="tools" aria-label="Tools">
-    <a href="#compress"><strong>Compress</strong><span>Smaller JPG, PNG, WebP</span></a>
-    <a href="#resize"><strong>Resize</strong><span>Exact size or fit in a box</span></a>
-    <a href="#gif"><strong>Animated GIF</strong><span>Shrink, keep animation</span></a>
-    <a href="#excel"><strong>Excel → TXT</strong><span>ip,trx_id lines</span></a>
-  </nav>
+
+<!-- Icon set (stroke icons, 24×24). Used as <svg class="icon"><use href="#i-name"/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7 16l3.5-3.5 2.5 2.5 2-2 2 2"/><circle cx="15" cy="9" r="1.4"/></symbol>
+  <symbol id="i-compress" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></symbol>
+  <symbol id="i-resize" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  <symbol id="i-gif" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 015.5 5H9l2 2h7.5A2.5 2.5 0 0121 9.5v7a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 16.5z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 2v20"/><path d="M7.5 10l-2 2 2 2M16.5 10l2 2-2 2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.4-5.7M20 4v5h-5"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 102.4-5.7M4 4v5h5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 018 0V11"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h12M15 3l4 4-4 4M17 17H5M9 13l-4 4 4 4"/></symbol>
+  <symbol id="i-fit-contain" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><rect x="3" y="8" width="18" height="8" fill="currentColor" fill-opacity=".25" stroke="none"/></symbol>
+  <symbol id="i-fit-cover" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="currentColor" fill-opacity=".25"/><path d="M2 8v8M22 8v8" stroke-dasharray="2 2"/></symbol>
+  <symbol id="i-fit-stretch" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5" fill="currentColor" fill-opacity=".25"/><path d="M7.5 12h9M9.5 9.5L7 12l2.5 2.5M14.5 9.5L17 12l-2.5 2.5"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo"><svg class="icon"><use href="#i-logo"/></svg></span>
+    <div>
+      <h1>Image Tools</h1>
+      <p>Compress, resize and convert files in a few clicks</p>
+    </div>
+  </div>
+  <span class="privacy" title="Files are processed by the program running on this computer. Nothing is sent to the internet.">
+    <svg class="icon"><use href="#i-lock"/></svg>Files stay on this computer
+  </span>
 </header>
 
-<main>
-  <aside class="panel">
-    <h2>Settings</h2>
+<nav class="tools" aria-label="Choose a tool">
+  <a class="tool-card" href="#compress">
+    <span class="tool-icon"><svg class="icon"><use href="#i-compress"/></svg></span>
+    <span class="tool-text"><strong>Compress</strong><span>Make images smaller</span></span>
+  </a>
+  <a class="tool-card" href="#resize">
+    <span class="tool-icon"><svg class="icon"><use href="#i-resize"/></svg></span>
+    <span class="tool-text"><strong>Resize</strong><span>Change width and height</span></span>
+  </a>
+  <a class="tool-card" href="#gif">
+    <span class="tool-icon"><svg class="icon"><use href="#i-gif"/></svg></span>
+    <span class="tool-text"><strong>Animated GIF</strong><span>Shrink, keep the animation</span></span>
+  </a>
+  <a class="tool-card" href="#excel">
+    <span class="tool-icon"><svg class="icon"><use href="#i-table"/></svg></span>
+    <span class="tool-text"><strong>Excel → TXT</strong><span>Export ip,trx_id lines</span></span>
+  </a>
+</nav>
+
+<main class="layout">
+  <section class="workspace" aria-label="Files">
+    <div id="drop" class="drop">
+      <span class="drop-icon"><svg class="icon"><use href="#i-upload"/></svg></span>
+      <div class="drop-text">
+        <strong id="dropTitle">Drop images here</strong>
+        <p><span id="dropTypes"></span><span class="paste-hint" id="pasteHint"> · or paste with Ctrl+V</span></p>
+      </div>
+      <div class="drop-actions">
+        <button type="button" class="btn primary" id="pickFiles"><svg class="icon"><use href="#i-plus"/></svg>Choose files</button>
+        <button type="button" class="btn" id="pickFolder"><svg class="icon"><use href="#i-folder"/></svg>Choose folder</button>
+      </div>
+      <input type="file" id="fileInput" multiple hidden>
+      <input type="file" id="folderInput" webkitdirectory multiple hidden>
+    </div>
+
+    <div id="notice" class="banner warn" role="status" hidden>
+      <svg class="icon"><use href="#i-alert"/></svg><span id="noticeText"></span>
+    </div>
+
+    <ol id="howto" class="howto">
+      <li><span class="step">1</span><div><strong>Check the settings</strong><p>The defaults work well for most files.</p>
+        <button type="button" class="link-btn mobile-only" data-scroll-to="settings">Go to settings ↓</button></div></li>
+      <li><span class="step">2</span><div><strong>Add your files</strong><p>Drop files or whole folders. Work starts right away.</p></div></li>
+      <li><span class="step">3</span><div><strong>Download</strong><p>One at a time, or everything as a ZIP.</p></div></li>
+    </ol>
+
+    <div id="summary" class="card summary" hidden>
+      <div class="summary-main">
+        <div class="summary-text" aria-live="polite">
+          <div class="big" id="totalBig"></div>
+          <div class="muted" id="totalDetail"></div>
+        </div>
+        <div class="summary-actions">
+          <button type="button" class="btn ghost" id="clearAll"><svg class="icon"><use href="#i-trash"/></svg>Clear</button>
+          <button type="button" class="btn primary" id="downloadZip"><svg class="icon"><use href="#i-download"/></svg><span>Download all</span></button>
+        </div>
+      </div>
+      <div class="progress" id="progress" hidden><div></div></div>
+      <div id="stale" class="banner info" hidden>
+        <svg class="icon"><use href="#i-info"/></svg>
+        <span>You changed the settings.</span>
+        <button type="button" class="btn small primary" id="rerun"><svg class="icon"><use href="#i-refresh"/></svg><span>Apply to all files</span></button>
+      </div>
+    </div>
+
+    <div id="lists"></div>
+  </section>
+
+  <aside class="card settings" id="settings" aria-label="Settings">
 
     <!-- ============ Compress ============ -->
     <form class="tool-form" data-tool="compress" hidden>
-      <div class="field">
-        <label for="c-format">Output format</label>
-        <select id="c-format" name="format">
-          <option value="keep">Same as original</option>
-          <option value="jpg">JPG</option>
-          <option value="webp">WebP</option>
-          <option value="png">PNG</option>
-        </select>
-        <div class="hint">"Same as original" saves BMP, TIFF and GIF as PNG.</div>
+      <div class="form-head">
+        <h2><svg class="icon"><use href="#i-sliders"/></svg>Compress settings</h2>
+        <button type="button" class="link-btn" data-reset><svg class="icon"><use href="#i-reset"/></svg>Reset</button>
       </div>
+
+      <fieldset class="field">
+        <legend>Save as</legend>
+        <div class="seg" style="--cols: 4">
+          <label><input type="radio" name="format" value="keep" checked data-hint="Each file keeps its format. BMP, TIFF and GIF become PNG."><span>Original</span></label>
+          <label><input type="radio" name="format" value="jpg" data-hint="Best for photos. Opens everywhere."><span>JPG</span></label>
+          <label><input type="radio" name="format" value="webp" data-hint="Smallest files. Works in all modern browsers and apps."><span>WebP</span></label>
+          <label><input type="radio" name="format" value="png" data-hint="No quality loss. Best for logos, icons and screenshots."><span>PNG</span></label>
+        </div>
+        <p class="hint" data-describe="format"></p>
+      </fieldset>
+
       <div class="field" data-quality>
-        <div class="label"><span>Quality</span><output>80</output></div>
-        <input type="range" name="quality" min="1" max="100" value="80">
-        <div class="hint">For JPG and WebP. 75–85 is a good balance.</div>
+        <div class="label-row"><label for="c-quality">Quality</label><output for="c-quality">80</output></div>
+        <div class="chips">
+          <button type="button" class="chip" data-set='{"quality": "60"}'>Smaller file</button>
+          <button type="button" class="chip" data-set='{"quality": "80"}'>Balanced</button>
+          <button type="button" class="chip" data-set='{"quality": "92"}'>Best quality</button>
+        </div>
+        <input type="range" id="c-quality" name="quality" min="1" max="100" value="80">
+        <p class="hint">Used for JPG and WebP. "Balanced" looks the same as the original to most people.</p>
       </div>
+
       <div class="field">
-        <label for="c-max">Max width / height (px)</label>
-        <input type="number" id="c-max" name="max_size" min="1" placeholder="No limit">
-        <div class="hint">Shrinks large images. Never enlarges.</div>
+        <label for="c-max">Largest width or height</label>
+        <div class="chips">
+          <button type="button" class="chip" data-set='{"max_size": ""}'>Keep size</button>
+          <button type="button" class="chip" data-set='{"max_size": "2560"}'>2560</button>
+          <button type="button" class="chip" data-set='{"max_size": "1920"}'>1920</button>
+          <button type="button" class="chip" data-set='{"max_size": "1280"}'>1280</button>
+        </div>
+        <div class="input-unit"><input type="number" id="c-max" name="max_size" min="1" inputmode="numeric" placeholder="Keep original size"><span>px</span></div>
+        <p class="hint">Big photos are scaled down to fit. Small ones are never enlarged.</p>
       </div>
+
       <div class="field">
-        <label for="c-target">Target file size (KB)</label>
-        <input type="number" id="c-target" name="target_kb" min="1" placeholder="No target">
-        <div class="hint">Lowers JPG/WebP quality until the file fits.</div>
+        <label for="c-target">Maximum file size <span class="optional">optional</span></label>
+        <div class="input-unit"><input type="number" id="c-target" name="target_kb" min="1" inputmode="numeric" placeholder="No limit"><span>KB</span></div>
+        <p class="hint">Lowers the quality just enough for each JPG/WebP to fit.</p>
       </div>
-      <details>
+
+      <details class="more">
         <summary>More options</summary>
         <div class="field">
-          <label for="c-minq">Lowest quality for target size</label>
-          <input type="number" id="c-minq" name="min_quality" min="1" max="100" value="40">
+          <label for="c-minq">Lowest quality allowed</label>
+          <div class="input-unit"><input type="number" id="c-minq" name="min_quality" min="1" max="100" value="40" inputmode="numeric"><span>/ 100</span></div>
+          <p class="hint">Used with "Maximum file size", so photos never get too blurry.</p>
         </div>
         <div class="field">
           <label for="c-colors">PNG colours</label>
           <select id="c-colors" name="png_colors">
-            <option value="">All (lossless)</option>
-            <option value="256">256 — usually looks identical</option>
-            <option value="128">128</option>
-            <option value="64">64</option>
-            <option value="32">32</option>
-            <option value="16">16</option>
+            <option value="">All colours (no quality loss)</option>
+            <option value="256">256 colours — usually looks identical</option>
+            <option value="128">128 colours</option>
+            <option value="64">64 colours</option>
+            <option value="32">32 colours</option>
+            <option value="16">16 colours</option>
           </select>
-          <div class="hint">Fewer colours = much smaller PNGs. Great for logos and screenshots.</div>
+          <p class="hint">Fewer colours make PNGs much smaller. Great for logos and screenshots.</p>
         </div>
         <div class="field">
-          <div class="label"><span>Background for transparent → JPG</span>
-            <input type="color" name="background" value="#ffffff"></div>
+          <div class="label-row"><label for="c-bg">Background behind transparent areas</label>
+            <input type="color" id="c-bg" name="background" value="#ffffff"></div>
+          <p class="hint">Used when a transparent image is saved as JPG.</p>
         </div>
-        <div class="field">
-          <label class="check"><input type="checkbox" name="keep_metadata">
-            <span>Keep photo metadata<span class="hint" style="display:block">Camera info and GPS location. Removed by default.</span></span></label>
-        </div>
+        <label class="toggle">
+          <input type="checkbox" name="keep_metadata"><span class="switch" aria-hidden="true"></span>
+          <span class="toggle-text">Keep photo details<small>Camera info and GPS location. Removed by default for your privacy.</small></span>
+        </label>
       </details>
     </form>
 
     <!-- ============ Resize ============ -->
     <form class="tool-form" data-tool="resize" hidden>
+      <div class="form-head">
+        <h2><svg class="icon"><use href="#i-sliders"/></svg>Resize settings</h2>
+        <button type="button" class="link-btn" data-reset><svg class="icon"><use href="#i-reset"/></svg>Reset</button>
+      </div>
+
       <div class="field">
-        <div class="label"><span>Size (px)</span></div>
-        <div class="times">
-          <input type="number" name="width" min="1" value="1080" aria-label="Width">
-          <span>×</span>
-          <input type="number" name="height" min="1" value="1080" aria-label="Height">
+        <span class="label">Size</span>
+        <div class="chips">
+          <button type="button" class="chip" data-set='{"width": "1080", "height": "1080"}'>Square</button>
+          <button type="button" class="chip" data-set='{"width": "1080", "height": "1920"}'>Story</button>
+          <button type="button" class="chip" data-set='{"width": "1920", "height": "1080"}'>Full HD</button>
+          <button type="button" class="chip" data-set='{"width": "300", "height": "300"}'>Thumbnail</button>
+        </div>
+        <div class="size-row">
+          <div class="input-unit"><input type="number" name="width" min="1" value="1080" inputmode="numeric" aria-label="Width in pixels"><span>W</span></div>
+          <button type="button" class="icon-btn" data-swap="width,height" title="Swap width and height" aria-label="Swap width and height"><svg class="icon"><use href="#i-swap"/></svg></button>
+          <div class="input-unit"><input type="number" name="height" min="1" value="1080" inputmode="numeric" aria-label="Height in pixels"><span>H</span></div>
         </div>
       </div>
-      <div class="field">
-        <label for="r-fit">Fit</label>
-        <select id="r-fit" name="fit">
-          <option value="contain">Contain — fit inside</option>
-          <option value="cover">Cover — fill and crop</option>
-          <option value="stretch">Stretch — may distort</option>
-        </select>
-        <div class="hint">Contain keeps proportions inside the box. Cover fills the box exactly and crops the edges.</div>
-      </div>
-      <div class="field">
-        <label class="check"><input type="checkbox" name="no_upscale" checked>
-          <span>Don't enlarge small images</span></label>
-      </div>
-      <div class="field">
-        <label for="r-format">Output format</label>
-        <select id="r-format" name="format">
-          <option value="">Same as original</option>
-          <option value="jpg">JPG</option>
-          <option value="webp">WebP</option>
-          <option value="png">PNG</option>
-          <option value="tiff">TIFF</option>
-          <option value="bmp">BMP</option>
-        </select>
-      </div>
+
+      <fieldset class="field">
+        <legend>How to fit</legend>
+        <div class="seg seg-tall" style="--cols: 3">
+          <label><input type="radio" name="fit" value="contain" checked data-hint="The whole image fits inside the size. Nothing is cut off."><span><svg class="icon"><use href="#i-fit-contain"/></svg>Fit inside</span></label>
+          <label><input type="radio" name="fit" value="cover" data-hint="Fills the size exactly. The edges are trimmed if needed."><span><svg class="icon"><use href="#i-fit-cover"/></svg>Fill &amp; crop</span></label>
+          <label><input type="radio" name="fit" value="stretch" data-hint="Exactly this size. The image may look squashed."><span><svg class="icon"><use href="#i-fit-stretch"/></svg>Stretch</span></label>
+        </div>
+        <p class="hint" data-describe="fit"></p>
+      </fieldset>
+
+      <label class="toggle">
+        <input type="checkbox" name="no_upscale" checked><span class="switch" aria-hidden="true"></span>
+        <span class="toggle-text">Don't enlarge small images<small>Enlarging makes images blurry.</small></span>
+      </label>
+
+      <fieldset class="field">
+        <legend>Save as</legend>
+        <div class="seg" style="--cols: 3">
+          <label><input type="radio" name="format" value="" checked data-hint="Each file keeps its format."><span>Original</span></label>
+          <label><input type="radio" name="format" value="jpg" data-hint="Best for photos. Opens everywhere."><span>JPG</span></label>
+          <label><input type="radio" name="format" value="webp" data-hint="Smallest files. Works in all modern browsers and apps."><span>WebP</span></label>
+          <label><input type="radio" name="format" value="png" data-hint="No quality loss. Best for logos and screenshots."><span>PNG</span></label>
+          <label><input type="radio" name="format" value="tiff" data-hint="For printing and archiving. Large files."><span>TIFF</span></label>
+          <label><input type="radio" name="format" value="bmp" data-hint="Uncompressed. Only if a program requires it."><span>BMP</span></label>
+        </div>
+        <p class="hint" data-describe="format"></p>
+      </fieldset>
+
       <div class="field" data-quality>
-        <div class="label"><span>Quality</span><output>85</output></div>
-        <input type="range" name="quality" min="1" max="100" value="85">
-        <div class="hint">For JPG and WebP.</div>
+        <div class="label-row"><label for="r-quality">Quality</label><output for="r-quality">85</output></div>
+        <input type="range" id="r-quality" name="quality" min="1" max="100" value="85">
+        <p class="hint">Used for JPG and WebP.</p>
       </div>
-      <details>
+
+      <details class="more">
         <summary>More options</summary>
         <div class="field">
-          <label for="r-suffix">File name suffix</label>
-          <input type="text" id="r-suffix" name="suffix" placeholder="e.g. _1080">
-          <div class="hint">photo.jpg → photo_1080.jpg</div>
+          <label for="r-suffix">Add to file names</label>
+          <input type="text" id="r-suffix" name="suffix" placeholder="e.g. _1080" autocomplete="off">
+          <p class="hint">photo.jpg becomes photo_1080.jpg</p>
         </div>
-        <div class="field">
-          <label class="check"><input type="checkbox" name="keep_exif">
-            <span>Keep photo metadata<span class="hint" style="display:block">Camera info and GPS location.</span></span></label>
-        </div>
+        <label class="toggle">
+          <input type="checkbox" name="keep_exif"><span class="switch" aria-hidden="true"></span>
+          <span class="toggle-text">Keep photo details<small>Camera info and GPS location.</small></span>
+        </label>
       </details>
     </form>
 
     <!-- ============ Animated GIF ============ -->
     <form class="tool-form" data-tool="gif" hidden>
-      <div class="field">
-        <div class="label"><span>Scale</span><output>50%</output></div>
-        <input type="range" name="scale" min="10" max="200" step="5" value="50">
-        <div class="hint">50% = half the width and height.</div>
+      <div class="form-head">
+        <h2><svg class="icon"><use href="#i-sliders"/></svg>GIF settings</h2>
+        <button type="button" class="link-btn" data-reset><svg class="icon"><use href="#i-reset"/></svg>Reset</button>
       </div>
+
       <div class="field">
-        <label for="g-width">…or exact width (px)</label>
-        <input type="number" id="g-width" name="width" min="1" placeholder="Use scale">
-        <div class="hint">If set, this is used instead of the scale. Height keeps proportions.</div>
+        <div class="label-row"><label for="g-scale">New size</label><output for="g-scale" data-unit="%">50%</output></div>
+        <div class="chips">
+          <button type="button" class="chip" data-set='{"scale": "25"}'>25%</button>
+          <button type="button" class="chip" data-set='{"scale": "50"}'>50%</button>
+          <button type="button" class="chip" data-set='{"scale": "75"}'>75%</button>
+        </div>
+        <input type="range" id="g-scale" name="scale" min="10" max="200" step="5" value="50" data-unit="%">
+        <p class="hint">50% means half the width and half the height. Every frame and its timing are kept.</p>
+      </div>
+
+      <div class="field">
+        <label for="g-width">Or an exact width <span class="optional">optional</span></label>
+        <div class="input-unit"><input type="number" id="g-width" name="width" min="1" inputmode="numeric" placeholder="Use the size above"><span>px</span></div>
+        <p class="hint">The height follows automatically.</p>
       </div>
     </form>
 
     <!-- ============ Excel -> TXT ============ -->
     <form class="tool-form" data-tool="excel" hidden>
+      <div class="form-head">
+        <h2><svg class="icon"><use href="#i-sliders"/></svg>Export settings</h2>
+        <button type="button" class="link-btn" data-reset><svg class="icon"><use href="#i-reset"/></svg>Reset</button>
+      </div>
+
       <div class="field">
-        <label for="e-ip">IP column</label>
-        <input type="text" id="e-ip" name="ip_col" value="ip_address">
+        <label for="e-ip">IP address column</label>
+        <input type="text" id="e-ip" name="ip_col" value="ip_address" autocomplete="off">
       </div>
       <div class="field">
-        <label for="e-trx">Transaction column</label>
-        <input type="text" id="e-trx" name="trx_col" value="trx_id">
-        <div class="hint">Column names aren't case-sensitive.</div>
+        <label for="e-trx">Transaction ID column</label>
+        <input type="text" id="e-trx" name="trx_col" value="trx_id" autocomplete="off">
+        <p class="hint">Use the header text from the first row. Upper or lower case doesn't matter.</p>
       </div>
       <div class="field">
-        <label for="e-sheet">Sheet</label>
-        <input type="text" id="e-sheet" name="sheet" placeholder="First sheet">
-        <div class="hint">Sheet name, or number (0 = first).</div>
+        <label for="e-sheet">Sheet <span class="optional">optional</span></label>
+        <input type="text" id="e-sheet" name="sheet" placeholder="First sheet" autocomplete="off">
+        <p class="hint">A sheet name, or its number (0 is the first sheet).</p>
       </div>
-      <div class="field">
-        <label class="check"><input type="checkbox" name="fix_ip" checked>
-          <span>Repair IPs that lost their dots<span class="hint" style="display:block">192168100200 → 192.168.100.200 (caused by Excel number formatting)</span></span></label>
-      </div>
-      <div class="field">
-        <label class="check"><input type="checkbox" name="validate_ip">
-          <span>Drop rows with invalid IPs</span></label>
-      </div>
-      <div class="field">
-        <label class="check"><input type="checkbox" name="dedup">
-          <span>Remove duplicate rows</span></label>
+
+      <div class="toggles">
+        <label class="toggle">
+          <input type="checkbox" name="fix_ip" checked><span class="switch" aria-hidden="true"></span>
+          <span class="toggle-text">Repair IPs that lost their dots<small>192168100200 becomes 192.168.100.200. Excel causes this with some number settings.</small></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" name="validate_ip"><span class="switch" aria-hidden="true"></span>
+          <span class="toggle-text">Skip rows with an invalid IP</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" name="dedup"><span class="switch" aria-hidden="true"></span>
+          <span class="toggle-text">Remove duplicate rows</span>
+        </label>
       </div>
     </form>
   </aside>
-
-  <section>
-    <div id="drop">
-      <strong id="dropTitle">Drop images or folders here</strong>
-      <p id="dropTypes"></p>
-      <div class="buttons">
-        <button class="primary" id="pickFiles">Choose files</button>
-        <button id="pickFolder">Choose folder</button>
-      </div>
-      <input type="file" id="fileInput" multiple>
-      <input type="file" id="folderInput" webkitdirectory multiple>
-      <div id="notice" hidden></div>
-    </div>
-
-    <div id="summary" class="panel" hidden>
-      <div class="stats">
-        <div class="big" id="totalBig"></div>
-        <div class="meta" id="totalDetail"></div>
-      </div>
-      <div class="actions">
-        <button id="rerun">Run again</button>
-        <button class="primary" id="downloadZip">Download all (.zip)</button>
-        <button id="clearAll">Clear</button>
-      </div>
-      <div id="stale" hidden>Settings changed — click “Run again” to apply them to these files.</div>
-    </div>
-
-    <div id="lists"></div>
-  </section>
 </main>
 
-<dialog id="compare">
+<footer class="footer">Processed on this computer by tools-work. Closing this tab clears the list.</footer>
+
+<dialog id="compare" class="dialog" aria-labelledby="cmpName">
   <div class="dlg-head">
-    <div class="name" id="cmpName"></div>
-    <div class="buttons">
-      <button class="small" id="cmpZoom">Actual size</button>
-      <button class="small" data-close>Close</button>
+    <div class="dlg-title"><strong id="cmpName"></strong><span class="muted" id="cmpSub"></span></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn small" id="cmpZoom">Actual size</button>
+      <button type="button" class="icon-btn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
     </div>
   </div>
   <div class="cmp-wrap" id="cmpWrap">
     <img id="cmpA" alt="Original">
     <img id="cmpB" alt="Result">
-    <div id="cmpLine"></div>
-    <input type="range" id="cmpSlider" min="0" max="100" value="50" aria-label="Compare original and result">
+    <div id="cmpLine"><span class="cmp-handle"><svg class="icon"><use href="#i-swap"/></svg></span></div>
+    <span class="cmp-tag left">Original</span>
+    <span class="cmp-tag right">Result</span>
+    <input type="range" id="cmpSlider" min="0" max="100" value="50" aria-label="Drag to compare the original and the result">
   </div>
-  <div id="cmpMissing" hidden>Your browser can't display the original file (e.g. TIFF), so it can't be compared.</div>
-  <div class="cmp-labels"><span id="cmpLeft"></span><span>drag to compare</span><span id="cmpRight"></span></div>
+  <div id="cmpMissing" class="cmp-missing" hidden>Your browser can't show the original file (for example TIFF), so it can't be compared here.</div>
+  <div class="cmp-labels"><span id="cmpLeft"></span><span class="muted">Drag the slider to compare</span><span id="cmpRight"></span></div>
 </dialog>
 
-<dialog id="preview">
+<dialog id="preview" class="dialog" aria-labelledby="pvName">
   <div class="dlg-head">
-    <div class="name" id="pvName"></div>
-    <div class="buttons"><button class="small" data-close>Close</button></div>
+    <div class="dlg-title"><strong id="pvName"></strong><span class="muted" id="pvSub"></span></div>
+    <div class="dlg-actions">
+      <a class="btn small primary" id="pvDownload"><svg class="icon"><use href="#i-download"/></svg>Download</a>
+      <button type="button" class="icon-btn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
   </div>
   <pre id="textPreview"></pre>
 </dialog>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
 
 <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
