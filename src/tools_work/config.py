@@ -6,6 +6,7 @@
                                processed, so a small server should use 1.
     TOOLS_WORK_HOST            web server address (default 127.0.0.1 = this computer only)
     TOOLS_WORK_PORT            web server port (default 8000)
+    TOOLS_WORK_API_KEY         key for the REST API (/api/v1, header X-API-Key); empty = REST API off
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ class Settings:
     max_jobs: int = 0
     host: str = "127.0.0.1"
     port: int = 8000
+    api_key: str = ""
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -36,4 +38,5 @@ class Settings:
             max_jobs=_env_int("TOOLS_WORK_MAX_JOBS", cls.max_jobs),
             host=os.environ.get("TOOLS_WORK_HOST", cls.host),
             port=_env_int("TOOLS_WORK_PORT", cls.port),
+            api_key=os.environ.get("TOOLS_WORK_API_KEY", "").strip(),
         )

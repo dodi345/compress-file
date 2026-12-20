@@ -14,7 +14,7 @@ from flask import Flask
 
 from tools_work.config import Settings
 
-from . import api, errors, views
+from . import api, api_v1, errors, views
 
 
 def create_app(overrides: Mapping[str, Any] | None = None) -> Flask:
@@ -24,6 +24,7 @@ def create_app(overrides: Mapping[str, Any] | None = None) -> Flask:
     app.config.update(
         MAX_CONTENT_LENGTH=settings.max_upload_mb * 1024 * 1024,
         MAX_JOBS=settings.max_jobs,
+        API_KEY=settings.api_key,
         JSON_SORT_KEYS=False,
     )
     if overrides:
@@ -34,5 +35,6 @@ def create_app(overrides: Mapping[str, Any] | None = None) -> Flask:
 
     app.register_blueprint(views.bp)
     app.register_blueprint(api.bp, url_prefix="/api")
+    app.register_blueprint(api_v1.bp, url_prefix="/api/v1")
     errors.register(app)
     return app

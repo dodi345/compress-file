@@ -1,10 +1,12 @@
+import io
+
 import pytest
 from PIL import Image
 
-from tests.helpers import open_bytes
+from tests.helpers import open_bytes, photo, save
 from tools_work.core import imaging
 from tools_work.core.compress import CompressOptions, compress
-from tools_work.core.errors import InvalidFileError, InvalidOptionError
+from tools_work.core.errors import InvalidFileError, InvalidOptionError, UnsupportedFileError
 
 
 def test_jpeg_gets_smaller_and_stays_jpeg(photo_jpeg):
@@ -98,3 +100,39 @@ def test_invalid_options(kwargs):
 def test_not_an_image():
     with pytest.raises(InvalidFileError):
         compress(b"not an image", "png", CompressOptions())
+
+
+# --- always_convert: the API needs the requested format every time ---
+
+def test_always_convert_returns_webp_even_when_bigger(tiny_png):
+    r = compress(tiny_png, "png", CompressOptions(format="webp", always_convert=True))
+    assert not r.kept_original and r.format == "webp"
+    assert open_bytes(r.data).format == "WEBP"
+
+
+def test_always_convert_keeps_original_that_is_already_target_format(tiny_png):
+    webp = compress(tiny_png, "png", CompressOptions(format="webp", always_convert=True)).data
+    r = compress(webp, "webp", CompressOptions(format="webp", quality=100, always_convert=True))
+    assert r.format == "webp" and open_bytes(r.data).format == "WEBP"
+    assert len(r.data) <= len(webp)
+
+
+def test_always_convert_rejects_animated_gif(animated_gif):
+    with pytest.raises(UnsupportedFileError, match="animated"):
+        compress(animated_gif, "gif", CompressOptions(format="webp", always_convert=True))
+
+
+def test_static_gif_converts_to_webp():
+    gif = save(Image.new("RGB", (50, 50), (200, 0, 0)), "GIF")
+    r = compress(gif, "gif", CompressOptions(format="webp", always_convert=True))
+    assert r.format == "webp" and open_bytes(r.data).format == "WEBP"
+
+
+def test_always_convert_handles_camera_jpeg_with_embedded_preview():
+    """Camera/phone JPEGs with an MPF preview or HDR gain map open as multi-frame MPO; frame 1 is the photo."""
+    buf = io.BytesIO()
+    photo(400, 300).save(buf, "MPO", save_all=True, append_images=[photo(160, 120)])
+    data = buf.getvalue()
+    assert imaging.open_image(data).format == "MPO"
+    r = compress(data, "jpeg", CompressOptions(format="webp", always_convert=True))
+    assert r.format == "webp" and open_bytes(r.data).size == (400, 300)

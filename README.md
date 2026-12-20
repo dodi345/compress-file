@@ -56,6 +56,47 @@ Notes:
 - `excel` repairs IPs like `192168100200` → `192.168.100.200` (Excel in Indonesian
   number settings treats `.` as a thousands separator). Turn off with `--no-fix-ip`.
 
+## REST API (for scripts and other apps)
+
+`POST /api/v1/webp` converts one image to WebP. The answer is **always** a `.webp` file: unlike the browser's
+compress tool it never hands back the original JPG/PNG, even when the WebP is bigger (an original that is
+already WebP is returned when re-encoding would make it bigger).
+
+```bash
+curl -H "X-API-Key: $TOOLS_API_KEY" -F file=@photo.jpg -F quality=80 -F max_size=1920 \
+  https://tools.stackfolio.web.id/api/v1/webp -o photo.webp
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `file` | (required) | jpg, jpeg, png, gif (not animated), bmp, tif, tiff, webp |
+| `quality` | `80` | WebP quality 1-100 |
+| `max_size` | (none) | longest side in pixels; never enlarges |
+
+One image per request; the server queues them (`TOOLS_WORK_MAX_JOBS`). Nothing is stored on the server.
+Response headers `X-Filename`, `X-Status`, `X-Note` are the same as the browser API.
+Errors are JSON `{"error": "...", "code": "..."}`:
+
+| Status | Cause |
+|---|---|
+| 401 | `X-API-Key` missing or wrong |
+| 503 | the server has no `TOOLS_WORK_API_KEY` set (API off) |
+| 413 | file larger than `TOOLS_WORK_MAX_UPLOAD_MB` |
+| 415 | not a supported image, or an animated image |
+| 422 | broken image file |
+| 400 | bad `quality` / `max_size` |
+
+**A whole folder:** `scripts/webp-folder.sh` sends every image in a folder, one at a time, into
+`<folder>/webp` (or a folder you name), skips results that already exist, and prints a summary.
+
+```bash
+export TOOLS_API_KEY=...                          # the key set on the server
+scripts/webp-folder.sh ~/Pictures/produk          # -> ~/Pictures/produk/webp
+QUALITY=75 MAX_SIZE=1600 scripts/webp-folder.sh ~/Pictures/produk ~/Pictures/produk-webp
+```
+
+`TOOLS_URL` points it at another server (e.g. `http://127.0.0.1:8000` with `tools-work web`).
+
 ## Architecture
 
 ```
@@ -74,6 +115,8 @@ src/tools_work/
 ├── web/                  INTERFACE — Flask
 │   ├── __init__.py         create_app() application factory
 │   ├── api.py              /api blueprint: health, tools, tools/<name>
+│   ├── api_v1.py           /api/v1 REST API (X-API-Key): webp
+│   ├── files.py            upload / file-response helpers shared by both APIs
 │   ├── forms.py            form fields (strings) → typed options
 │   ├── errors.py           ToolError → HTTP status + JSON, in one place
 │   ├── views.py            HTML page
@@ -119,6 +162,7 @@ ruff check src tests
 | `TOOLS_WORK_MAX_JOBS` | `0` (no limit) | files the web server processes at once; other requests wait. A 12 MP photo needs ~350 MB RAM while it is processed, so use `1` on a small server |
 | `TOOLS_WORK_HOST` | `127.0.0.1` | address `tools-work web` listens on |
 | `TOOLS_WORK_PORT` | `8000` | port for `tools-work web` |
+| `TOOLS_WORK_API_KEY` | (empty = REST API off) | key the REST API (`/api/v1`) expects in the `X-API-Key` header |
 
 `tools-work web` uses Flask's development server, which is fine on your own
 computer. To serve other people, use a production server and put a login in front:
@@ -135,3 +179,14 @@ every push to `main` that passes CI (`.github/workflows/ci.yml`) is built on Git
 `vendor/`, so the server never runs pip) and shipped to the server, which runs gunicorn with the settings in
 `deploy.json`: one worker, 4 threads, one file processed at a time, 25 MB upload limit, 450 MB RAM limit.
 The page has no login of its own, so put the domain behind Cloudflare Access.
+
+Turning on the REST API (the key lives only in the server's `.env`, never in the repo or `deploy.json`):
+
+```bash
+openssl rand -hex 32                               # on your computer: make a key, keep it in your password manager
+sudo app env-set tools TOOLS_WORK_API_KEY          # on the server: paste the key (not shown), Enter
+sudo app restart tools
+```
+
+If the domain is behind Cloudflare Access, give the path `api/v1/*` a Bypass policy, otherwise scripts
+get the Access login page instead of the API (the key still protects it).

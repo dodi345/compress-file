@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from PIL import Image
 
 from . import imaging
-from .errors import InvalidOptionError, check_range
+from .errors import InvalidOptionError, UnsupportedFileError, check_range
 
 OUTPUT_FORMATS = ("keep", "jpeg", "png", "webp")
 # With format="keep", formats that compress poorly are re-saved as PNG (lossless).
@@ -24,6 +24,7 @@ class CompressOptions:
     png_colors: int | None = None # lossy PNG: palette size 2-256
     keep_metadata: bool = False   # keep EXIF (camera info, GPS)
     background: imaging.RGB = imaging.WHITE  # behind transparency when saving JPEG
+    always_convert: bool = False  # always return the target format; original only if already in it
 
     def __post_init__(self) -> None:
         fmt = "jpeg" if self.format == "jpg" else self.format
@@ -57,10 +58,15 @@ def compress(data: bytes, source_format: str, options: CompressOptions) -> Compr
     """Compress image bytes. Never returns something bigger than the input,
     except when the image was downscaled for max_size."""
     im = imaging.open_image(data)
-    if getattr(im, "is_animated", False):
+    fmt = output_format(source_format, options)
+    # MPO = JPEG with extra embedded images (camera preview, HDR gain map): frame 1 is the photo itself.
+    # Only always_convert treats it as a still; the browser tool keeps its old behaviour (kept as-is).
+    camera_jpeg = options.always_convert and im.format == "MPO"
+    if getattr(im, "is_animated", False) and not camera_jpeg:
+        if options.always_convert and fmt != source_format:
+            raise UnsupportedFileError("animated images can't be converted")
         return CompressResult(data, source_format, True, "animated image, kept as-is")
 
-    fmt = output_format(source_format, options)
     im = imaging.upright(im)
     meta = imaging.metadata(im, keep_exif=options.keep_metadata)
 
@@ -74,7 +80,8 @@ def compress(data: bytes, source_format: str, options: CompressOptions) -> Compr
         im = imaging.quantize(im, options.png_colors)
 
     out, note = _encode_to_target(im, fmt, meta, options)
-    if len(out) >= len(data) and not resized:
+    may_keep = not options.always_convert or fmt == source_format
+    if len(out) >= len(data) and not resized and may_keep:
         return CompressResult(data, source_format, True,
                               f"compressed version was bigger ({len(out) / 1024:.1f} KB)")
     return CompressResult(out, fmt, False, note)

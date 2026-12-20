@@ -59,6 +59,17 @@ def compress_options(form: Form) -> CompressOptions:
     )
 
 
+def webp_options(form: Form) -> CompressOptions:
+    """REST API /api/v1/webp: always WebP. min_quality is unused (no target_kb), so it can't clash with quality."""
+    return CompressOptions(
+        format="webp",
+        quality=_int(form, "quality", 80),
+        min_quality=1,
+        max_size=_int(form, "max_size"),
+        always_convert=True,
+    )
+
+
 def resize_options(form: Form) -> ResizeOptions:
     width, height = _int(form, "width"), _int(form, "height")
     if not width or not height:
